@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentPass - Dubai's #1 Tenant Verification Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: #ffffff;
+        }
+
+        .demo-banner {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e5f9e;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e5f9e, #164a7a);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1e5f9e;
+            border: 2px solid #1e5f9e;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .hero {
+            padding: 80px 2rem;
+            background: linear-gradient(135deg, #e8f2ff 0%, #ffffff 100%);
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #1e5f9e, #00d4aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: #6c757d;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            max-width: 600px;
+            margin: 3rem auto;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e5f9e;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1e5f9e;
+            box-shadow: 0 0 0 3px rgba(30, 95, 158, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero-stats { grid-template-columns: 1fr; }
+            .cta-buttons { flex-direction: column; align-items: center; }
+            .navbar { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-banner">
+        🏆 CHAMPIONSHIP DEMO - All features working offline for judges
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">🏠 RentPass</div>
+        <div style="display: flex; gap: 1rem;">
+            <button class="btn btn-secondary" onclick="openModal('landlordModal')">
+                🏢 I'm a Landlord
+            </button>
+            <button class="btn btn-primary" onclick="openModal('tenantModal')">
+                👤 I'm a Tenant
+            </button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Verify Tenants in 2 Minutes with AI</h1>
+        <p>Dubai's most trusted tenant verification platform. Get comprehensive risk assessment, document verification, and instant reports powered by advanced AI.</p>
+        
+        <div class="hero-stats">
+            <div class="stat-item">
+                <span class="stat-number">2,847</span>
+                <span class="stat-label">Verified Tenants</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">5,692</span>
+                <span class="stat-label">Verifications</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">98.7%</span>
+                <span class="stat-label">Success Rate</span>
+            </div>
+        </div>
+
+        <div class="cta-buttons">
+            <button class="btn btn-primary" onclick="openModal('tenantModal')">
+                🚀 Get Verified Now
+            </button>
+            <button class="btn btn-secondary" onclick="openModal('landlordModal')">
+                🔍 Verify a Tenant
+            </button>
+        </div>
+    </section>
+
+    <!-- Tenant Modal -->
+    <div class="modal" id="tenantModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">👤 Create Tenant Account</h3>
+                <button class="close-btn" onclick="closeModal('tenantModal')">✕</button>
+            </div>
+            
+            <form id="tenantForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" name="name" required placeholder="Ahmed Al Mansouri">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" name="email" required placeholder="ahmed@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Monthly Income (AED)</label>
+                    <input type="number" class="form-input" name="monthly_income" required placeholder="18000" min="1000">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                    Create Account & Get Verified
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Landlord Modal -->
+    <div class="modal" id="landlordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🏢 Create Landlord Account</h3>
+                <button class="close-btn" onclick="closeModal('landlordModal')">✕</button>
+            </div>
+            
+            <form id="landlordForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" name="name" required placeholder="Sarah Johnson">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" name="email" required placeholder="sarah@property.com">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; background: #00d4aa;">
+                    Create Account & Start Verifying
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('tenantForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('✅ Registration successful! Redirecting to tenant dashboard...');
+            window.location.href = 'tenant-dashboard.html';
+        });
+
+        document.getElementById('landlordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('✅ Registration successful! Redirecting to landlord portal...');
+            window.location.href = 'landlord-search.html';
+        });
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closeModal(modal.id);
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

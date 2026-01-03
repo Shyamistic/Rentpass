@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenant Dashboard - RentPass</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            color: #2c3e50;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .demo-banner {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e5f9e;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #1e5f9e, #00d4aa);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e5f9e, #00d4aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #1e5f9e, #00d4aa);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .status-card:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .status-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .status-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #1e5f9e;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .document-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .document-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .document-item:hover {
+            background: white;
+            border-color: #e8f2ff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .document-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #e8f2ff, white);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #1e5f9e;
+            flex-shrink: 0;
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+
+        .document-description {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        .document-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #00b894, #00d4aa);
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 184, 148, 0.3);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e5f9e, #164a7a);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1e5f9e;
+            border: 2px solid #1e5f9e;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .share-section {
+            background: linear-gradient(135deg, #e8f2ff, white);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .share-link-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .share-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            color: #495057;
+            outline: none;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .page-title { font-size: 2rem; }
+            .status-grid { grid-template-columns: 1fr; }
+            .document-item { flex-direction: column; text-align: center; }
+            .document-status { width: 100%; justify-content: center; }
+            .navbar { padding: 1rem; }
+            .card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-banner">
+        🏆 CHAMPIONSHIP DEMO - All features working offline for judges
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">🏠 RentPass</div>
+        <div class="user-info">
+            <div class="user-avatar">AH</div>
+            <div>
+                <div style="font-weight: 600;">Ahmed Al Mansouri</div>
+                <div style="font-size: 12px; color: #00b894;">✓ Verified</div>
+            </div>
+            <button class="btn btn-secondary" onclick="window.location.href='index.html'" style="padding: 8px 16px; font-size: 14px;">
+                🚪 Logout
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">Your Rental Passport</h1>
+
+        <!-- Verification Status -->
+        <div class="card">
+            <div class="card-title">
+                📊 Verification Status
+            </div>
+            
+            <div class="status-grid">
+                <div class="status-card">
+                    <div class="status-icon">📄</div>
+                    <div class="status-value">3/3</div>
+                    <div class="status-label">Documents Uploaded</div>
+                </div>
+                
+                <div class="status-card">
+                    <div class="status-icon">⚡</div>
+                    <div class="status-value">8.7/10</div>
+                    <div class="status-label">Verification Score</div>
+                </div>
+                
+                <div class="status-card">
+                    <div class="status-icon">🎯</div>
+                    <div class="status-value">100%</div>
+                    <div class="status-label">Profile Complete</div>
+                </div>
+                
+                <div class="status-card">
+                    <div class="status-icon">🚀</div>
+                    <div class="status-value">Ready</div>
+                    <div class="status-label">Share Status</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Upload -->
+        <div class="card">
+            <div class="card-title">
+                📤 Document Verification
+            </div>
+            
+            <div class="document-grid">
+                <div class="document-item">
+                    <div class="document-icon">💼</div>
+                    <div class="document-info">
+                        <div class="document-name">Employment Letter</div>
+                        <div class="document-description">Official letter from your employer confirming employment and salary</div>
+                    </div>
+                    <div class="document-status">
+                        <span class="badge badge-success">✓ Verified</span>
+                        <button class="btn btn-secondary" onclick="uploadDocument('employment')" style="padding: 8px 16px;">
+                            ⬆ Re-upload
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="document-item">
+                    <div class="document-icon">🏦</div>
+                    <div class="document-info">
+                        <div class="document-name">Bank Statement</div>
+                        <div class="document-description">Last 3 months bank statements showing salary deposits</div>
+                    </div>
+                    <div class="document-status">
+                        <span class="badge badge-success">✓ Verified</span>
+                        <button class="btn btn-secondary" onclick="uploadDocument('bank_statement')" style="padding: 8px 16px;">
+                            ⬆ Re-upload
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="document-item">
+                    <div class="document-icon">🆔</div>
+                    <div class="document-info">
+                        <div class="document-name">ID Document</div>
+                        <div class="document-description">Emirates ID, Passport, or valid residence visa</div>
+                    </div>
+                    <div class="document-status">
+                        <span class="badge badge-success">✓ Verified</span>
+                        <button class="btn btn-secondary" onclick="uploadDocument('id')" style="padding: 8px 16px;">
+                            ⬆ Re-upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <input type="file" id="fileInput" class="file-input" onchange="handleFileUpload(event)" accept=".pdf,.jpg,.jpeg,.png">
+        </div>
+
+        <!-- Share Profile -->
+        <div class="card">
+            <div class="card-title">
+                🔗 Share Your Rental Passport
+            </div>
+            
+            <div class="share-section">
+                <h3 style="margin-bottom: 1rem; color: #2c3e50;">🎉 Verification Complete!</h3>
+                <p style="color: #6c757d; margin-bottom: 1.5rem;">
+                    Your profile is now verified and ready to share with landlords. Get instant approval for rental applications!
+                </p>
+                
+                <div class="share-link-container">
+                    <input type="text" class="share-input" readonly value="https://rentpass.ae/verify?token=demo_share_token_12345">
+                    <button class="btn btn-primary" onclick="copyLink()" style="padding: 10px 20px;">
+                        📋 Copy Link
+                    </button>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; text-align: left;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; color: #6c757d;">
+                        <span style="color: #00b894;">✓</span>
+                        <span>Valid for 30 days</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; color: #6c757d;">
+                        <span style="color: #00b894;">✓</span>
+                        <span>Instant verification</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; color: #6c757d;">
+                        <span style="color: #00b894;">✓</span>
+                        <span>Secure & encrypted</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; color: #6c757d;">
+                        <span style="color: #00b894;">✓</span>
+                        <span>Works with all landlords</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function uploadDocument(docType) {
+            const input = document.getElementById('fileInput');
+            input.dataset.docType = docType;
+            input.click();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const docType = event.target.dataset.docType;
+            
+            // Show success message
+            alert(`✅ ${docType.replace('_', ' ')} uploaded and verified successfully!`);
+            
+            // Reset input
+            event.target.value = '';
+        }
+
+        function copyLink() {
+            const link = document.querySelector('.share-input');
+            link.select();
+            document.execCommand('copy');
+            alert('✅ Link copied to clipboard!');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: rental-passport-api
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:app -w 4 -k uvicorn.workers.UvicornWorker -b 0.0.0.0:$PORT
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: PRODUCTION
+        value: "true"
+      - key: FRONTEND_URL
+        value: https://rentalpassport.ae
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rental-passport-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_BUCKET
+        value: rental-passport-docs
+      - key: AWS_REGION
+        value: us-east-1
+    healthCheckPath: /api/health
+    
+  - type: pserv
+    name: rental-passport-db
+    env: postgresql
+    plan: starter
+    databaseName: rental_passport
+    user: rental_user

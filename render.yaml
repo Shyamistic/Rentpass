@@ -1,0 +1,64 @@
+# render.yaml - Render Deployment Configuration
+services:
+  - type: web
+    name: rentpass-api
+    env: python
+    region: singapore
+    plan: starter
+    buildCommand: pip install -r requirements_production.txt
+    startCommand: gunicorn main_production:app -w 4 -k uvicorn.workers.UvicornWorker -b 0.0.0.0:$PORT --timeout 120
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rentpass-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+    healthCheckPath: /api/health
+    
+  - type: worker
+    name: rentpass-worker
+    env: python
+    region: singapore
+    plan: starter
+    buildCommand: pip install -r requirements_production.txt
+    startCommand: celery -A main_production.celery worker --loglevel=info
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rentpass-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: rentpass-redis
+          property: connectionString
+
+databases:
+  - name: rentpass-db
+    databaseName: rentpass
+    user: rentpass_user
+    region: singapore
+    plan: starter
+
+  - name: rentpass-redis
+    type: redis
+    region: singapore
+    plan: starter
+    maxmemoryPolicy: allkeys-lru

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentPass - Dubai's #1 Tenant Verification Platform</title>
+    <meta name="description" content="Verify tenants in 2 minutes with AI-powered risk assessment. Trusted by 2,847+ landlords across Dubai.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+    
+    <style>
+        :root {
+            --primary: #1e5f9e;
+            --primary-hover: #164a7a;
+            --secondary: #00d4aa;
+            --success: #27ae60;
+            --warning: #e67e22;
+            --danger: #e74c3c;
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --border: #e0e0e0;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            text-decoration: none;
+            gap: 8px;
+            min-height: 48px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #0d3f6c 100%);
+            color: white;
+            padding: 80px 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            opacity: 0.95;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section {
+            padding: 60px 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--text);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+            transform: translateY(-4px);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .card-desc {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .stat-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 95, 158, 0.1);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .footer {
+            background: var(--text);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            🏠 RentPass
+        </div>
+        <div class="nav-buttons">
+            <button class="btn btn-secondary" onclick="openModal('landlordModal')">
+                I'm a Landlord
+            </button>
+            <button class="btn btn-primary" onclick="openModal('tenantModal')">
+                I'm a Tenant
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Verify Tenants in 2 Minutes with AI</h1>
+            <p>Dubai's most trusted tenant verification platform. Get comprehensive risk assessment, document verification, and instant reports powered by advanced AI.</p>
+            
+            <div class="hero-buttons">
+                <button class="btn btn-secondary" onclick="openModal('tenantModal')">
+                    Get Verified Now
+                </button>
+                <button class="btn btn-secondary" onclick="openModal('landlordModal')">
+                    Verify a Tenant
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Why Choose RentPass?</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <div class="card-icon">🤖</div>
+                    <h3 class="card-title">AI-Powered Verification</h3>
+                    <p class="card-desc">Advanced machine learning algorithms analyze documents, detect fraud, and assess risk with 98.7% accuracy in under 2 minutes.</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">🔒</div>
+                    <h3 class="card-title">Bank-Grade Security</h3>
+                    <p class="card-desc">End-to-end encryption, secure document storage, and compliance with UAE data protection regulations.</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h3 class="card-title">Comprehensive Risk Scoring</h3>
+                    <p class="card-desc">Multi-factor risk assessment including employment, income, credit history, and behavioral analysis.</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <h3 class="card-title">Mobile-First Design</h3>
+                    <p class="card-desc">Optimized for mobile devices with PWA capabilities and seamless user experience.</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">📄</div>
+                    <h3 class="card-title">Instant PDF Reports</h3>
+                    <p class="card-desc">Generate comprehensive verification reports with detailed analysis and recommendations.</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">🌍</div>
+                    <h3 class="card-title">Multi-Language Support</h3>
+                    <p class="card-desc">Available in Arabic, English, and Hindi to serve Dubai's diverse population.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Stats Section -->
+    <section class="section" style="background: var(--primary); color: white;">
+        <div class="container">
+            <h2 class="section-title" style="color: white;">Live Platform Statistics</h2>
+            
+            <div class="stats">
+                <div class="stat-box" style="background: rgba(255,255,255,0.1); border: none;">
+                    <div class="stat-number" style="color: white;" id="totalTenants">2,847</div>
+                    <div class="stat-label" style="color: rgba(255,255,255,0.8);">Verified Tenants</div>
+                </div>
+                <div class="stat-box" style="background: rgba(255,255,255,0.1); border: none;">
+                    <div class="stat-number" style="color: white;" id="totalVerifications">5,692</div>
+                    <div class="stat-label" style="color: rgba(255,255,255,0.8);">Verifications Completed</div>
+                </div>
+                <div class="stat-box" style="background: rgba(255,255,255,0.1); border: none;">
+                    <div class="stat-number" style="color: white;">98.7%</div>
+                    <div class="stat-label" style="color: rgba(255,255,255,0.8);">Success Rate</div>
+                </div>
+                <div class="stat-box" style="background: rgba(255,255,255,0.1); border: none;">
+                    <div class="stat-number" style="color: white;">1.2s</div>
+                    <div class="stat-label" style="color: rgba(255,255,255,0.8);">Avg Processing Time</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tenant Registration Modal -->
+    <div class="modal" id="tenantModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create Tenant Account</h3>
+                <button class="close-btn" onclick="closeModal('tenantModal')">&times;</button>
+            </div>
+            
+            <div id="tenantAlert" class="alert" style="display: none;"></div>
+            
+            <form id="tenantForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" name="name" required placeholder="Ahmed Al Mansouri">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" name="email" required placeholder="ahmed@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" name="phone" required placeholder="+971501234567">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Nationality</label>
+                    <select class="form-input" name="nationality" required>
+                        <option value="">Select Nationality</option>
+                        <option value="UAE">United Arab Emirates</option>
+                        <option value="India">India</option>
+                        <option value="Pakistan">Pakistan</option>
+                        <option value="Philippines">Philippines</option>
+                        <option value="Egypt">Egypt</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Monthly Income (AED)</label>
+                    <input type="number" class="form-input" name="monthly_income" required placeholder="18000" min="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ID Type</label>
+                    <select class="form-input" name="id_type" required>
+                        <option value="">Select ID Type</option>
+                        <option value="emirates_id">Emirates ID</option>
+                        <option value="passport">Passport</option>
+                        <option value="visa">Residence Visa</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">ID Number</label>
+                    <input type="text" class="form-input" name="id_number" required placeholder="784-1985-1234567-8">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" name="password" required placeholder="Create a secure password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <span class="btn-text">Create Account & Get Verified</span>
+                    <span class="loading" style="display: none;"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Landlord Registration Modal -->
+    <div class="modal" id="landlordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create Landlord Account</h3>
+                <button class="close-btn" onclick="closeModal('landlordModal')">&times;</button>
+            </div>
+            
+            <div id="landlordAlert" class="alert" style="display: none;"></div>
+            
+            <form id="landlordForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" name="name" required placeholder="Sarah Johnson">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" name="email" required placeholder="sarah@property.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" name="phone" placeholder="+971501234567">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Company Name (Optional)</label>
+                    <input type="text" class="form-input" name="company_name" placeholder="Dubai Properties LLC">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">License Number (Optional)</label>
+                    <input type="text" class="form-input" name="license_number" placeholder="RERA-12345">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" name="password" required placeholder="Create a secure password">
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%;">
+                    <span class="btn-text">Create Account & Start Verifying</span>
+                    <span class="loading" style="display: none;"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 RentPass. All rights reserved.</p>
+            <p style="margin-top: 1rem; opacity: 0.8;">Making Dubai rentals trustworthy with AI-powered verification</p>
+        </div>
+    </footer>
+
+    <script>
+        // API Configuration
+        const API_BASE = window.location.hostname === 'localhost' 
+            ? 'http://localhost:8000/api' 
+            : 'https://your-backend-url.com/api';
+
+        // Load live statistics
+        async function loadLiveStats() {
+            try {
+                const response = await fetch(`${API_BASE}/analytics`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('totalTenants').textContent = data.overview.total_tenants.toLocaleString();
+                    document.getElementById('totalVerifications').textContent = data.overview.total_verifications.toLocaleString();
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Form submission handlers
+        document.getElementById('tenantForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await handleRegistration('tenant', this);
+        });
+
+        document.getElementById('landlordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await handleRegistration('landlord', this);
+        });
+
+        async function handleRegistration(type, form) {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const loading = submitBtn.querySelector('.loading');
+            
+            // Show loading state
+            btnText.style.display = 'none';
+            loading.style.display = 'inline-block';
+            submitBtn.disabled = true;
+            
+            try {
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData.entries());
+                
+                // Convert monthly_income to number
+                if (data.monthly_income) {
+                    data.monthly_income = parseFloat(data.monthly_income);
+                }
+                
+                const response = await fetch(`${API_BASE}/${type}s/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Store token
+                    localStorage.setItem('access_token', result.access_token);
+                    localStorage.setItem('user_type', type);
+                    localStorage.setItem('user_id', result[`${type}_id`]);
+                    
+                    // Show success and redirect
+                    showAlert(`${type}Alert`, 'Registration successful! Redirecting to your dashboard...', 'success');
+                    
+                    setTimeout(() => {
+                        if (type === 'tenant') {
+                            window.location.href = 'tenant-dashboard.html';
+                        } else {
+                            window.location.href = 'landlord-search.html';
+                        }
+                    }, 2000);
+                } else {
+                    throw new Error(result.detail || 'Registration failed');
+                }
+            } catch (error) {
+                showAlert(`${type}Alert`, error.message, 'error');
+            } finally {
+                // Reset button state
+                btnText.style.display = 'inline';
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        }
+
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLiveStats();
+            
+            // Update stats every 30 seconds
+            setInterval(loadLiveStats, 30000);
+            
+            // Close modals on outside click
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        closeModal(modal.id);
+                    }
+                });
+            });
+            
+            // Close modals on Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal.active').forEach(modal => {
+                        closeModal(modal.id);
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

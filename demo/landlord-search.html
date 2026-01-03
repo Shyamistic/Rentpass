@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landlord Portal - RentPass</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            color: #2c3e50;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .demo-banner {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e5f9e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e5f9e, #00d4aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .page-subtitle {
+            color: #6c757d;
+            font-size: 1.125rem;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #1e5f9e, #00d4aa);
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            padding: 16px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1e5f9e;
+            box-shadow: 0 0 0 3px rgba(30, 95, 158, 0.1);
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e5f9e, #164a7a);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00b894, #00d4aa);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .results-section {
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tenant-profile {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #1e5f9e, #00d4aa);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .profile-info h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-info p {
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-assessment {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .risk-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .risk-score {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            display: block;
+            color: #27ae60;
+        }
+
+        .risk-level {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .risk-recommendation {
+            color: #6c757d;
+            font-size: 1rem;
+        }
+
+        .risk-factors {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .factor-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .factor-card:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .factor-score {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e5f9e;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .factor-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .payment-section {
+            background: linear-gradient(135deg, #e8f2ff, white);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .payment-amount {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #1e5f9e;
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-description {
+            color: #6c757d;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-loading {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+            display: none;
+        }
+
+        .search-loading.show {
+            display: block;
+        }
+
+        .search-loading .loading-icon {
+            font-size: 3rem;
+            color: #1e5f9e;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .search-form { grid-template-columns: 1fr; }
+            .profile-header { flex-direction: column; text-align: center; }
+            .risk-factors { grid-template-columns: repeat(2, 1fr); }
+            .page-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-banner">
+        🏆 CHAMPIONSHIP DEMO - All features working offline for judges
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">🏠 RentPass</div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <a href="analytics.html" style="color: #1e5f9e; text-decoration: none; font-weight: 500;">
+                📊 Analytics
+            </a>
+            <button class="btn btn-secondary" onclick="window.location.href='index.html'" style="padding: 8px 16px; font-size: 14px; background: white; color: #1e5f9e; border: 2px solid #1e5f9e;">
+                🚪 Logout
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">Tenant Verification Portal</h1>
+        <p class="page-subtitle">Get comprehensive risk assessment and detailed verification reports for potential tenants in seconds</p>
+
+        <!-- Search Section -->
+        <div class="card">
+            <form class="search-form" id="searchForm">
+                <div class="form-group">
+                    <label class="form-label">Tenant Email Address</label>
+                    <input type="email" class="form-input" id="tenantEmail" placeholder="ahmed@example.com" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    🔍 Verify Tenant
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading State -->
+        <div class="search-loading" id="loadingState">
+            <div class="loading-icon">🤖</div>
+            <h3>AI Processing in Progress...</h3>
+            <p>Analyzing documents, calculating risk scores, and generating comprehensive report</p>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <!-- Tenant Profile -->
+            <div class="tenant-profile">
+                <div class="profile-header">
+                    <div class="profile-avatar">AH</div>
+                    <div class="profile-info">
+                        <h3>Ahmed Al Mansouri</h3>
+                        <p>ahmed@example.com</p>
+                        <p>+971 50 123 4567</p>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                    <div>
+                        <div style="font-size: 0.75rem; font-weight: 600; color: #6c757d; margin-bottom: 0.25rem;">NATIONALITY</div>
+                        <div style="font-size: 1rem; font-weight: 600; color: #2c3e50;">United Arab Emirates</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; font-weight: 600; color: #6c757d; margin-bottom: 0.25rem;">MONTHLY INCOME</div>
+                        <div style="font-size: 1rem; font-weight: 600; color: #2c3e50;">AED 18,000</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; font-weight: 600; color: #6c757d; margin-bottom: 0.25rem;">EMPLOYER</div>
+                        <div style="font-size: 1rem; font-weight: 600; color: #2c3e50;">Emirates NBD Bank</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; font-weight: 600; color: #6c757d; margin-bottom: 0.25rem;">JOB TITLE</div>
+                        <div style="font-size: 1rem; font-weight: 600; color: #2c3e50;">Senior Software Engineer</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Assessment -->
+            <div class="risk-assessment">
+                <div class="risk-header">
+                    <span class="risk-score">8.7</span>
+                    <div class="risk-level">EXCELLENT TENANT</div>
+                    <div class="risk-recommendation">STRONGLY RECOMMENDED - Premium tenant profile with exceptional verification scores</div>
+                </div>
+                
+                <div class="risk-factors">
+                    <div class="factor-card">
+                        <span class="factor-score">8.5</span>
+                        <span class="factor-label">Employment</span>
+                    </div>
+                    <div class="factor-card">
+                        <span class="factor-score">8.8</span>
+                        <span class="factor-label">Financial</span>
+                    </div>
+                    <div class="factor-card">
+                        <span class="factor-score">9.2</span>
+                        <span class="factor-label">Documents</span>
+                    </div>
+                    <div class="factor-card">
+                        <span class="factor-score">8.0</span>
+                        <span class="factor-label">Credit</span>
+                    </div>
+                    <div class="factor-card">
+                        <span class="factor-score">7.5</span>
+                        <span class="factor-label">Behavioral</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Section -->
+            <div class="payment-section">
+                <div class="payment-amount">AED 10</div>
+                <div class="payment-description">Complete verification and download comprehensive 8-page PDF report</div>
+                <button class="btn btn-success" onclick="processPayment()" style="font-size: 1.125rem; padding: 16px 32px;">
+                    💳 Pay & Download Report
+                </button>
+                <p style="margin-top: 1rem; font-size: 0.875rem; color: #6c757d;">
+                    Secure payment • Instant report generation • 30-day validity
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            searchTenant();
+        });
+
+        function searchTenant() {
+            const tenantEmail = document.getElementById('tenantEmail').value;
+            const loadingState = document.getElementById('loadingState');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            // Show loading
+            loadingState.classList.add('show');
+            resultsSection.classList.remove('show');
+            
+            // Simulate AI processing
+            setTimeout(() => {
+                loadingState.classList.remove('show');
+                resultsSection.classList.add('show');
+            }, 3000);
+        }
+
+        function processPayment() {
+            const paymentBtn = event.target;
+            const originalText = paymentBtn.innerHTML;
+            
+            // Show loading
+            paymentBtn.innerHTML = '⏳ Processing Payment...';
+            paymentBtn.disabled = true;
+
+            // Simulate payment processing
+            setTimeout(() => {
+                alert('✅ Payment successful! Report downloaded.');
+                paymentBtn.innerHTML = '⬇ Download Report';
+                paymentBtn.onclick = () => alert('📄 PDF report downloaded successfully!');
+                paymentBtn.disabled = false;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

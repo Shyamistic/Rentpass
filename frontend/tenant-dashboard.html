@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenant Dashboard - RentPass</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+    
+    <style>
+        :root {
+            --primary: #1e5f9e;
+            --primary-hover: #164a7a;
+            --secondary: #00d4aa;
+            --success: #27ae60;
+            --warning: #e67e22;
+            --danger: #e74c3c;
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --border: #e0e0e0;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            text-decoration: none;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+        }
+
+        .welcome-card h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-verified {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(230, 126, 34, 0.1);
+            color: var(--warning);
+        }
+
+        .verification-score {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) 0deg, var(--success) calc(var(--score) * 3.6deg), var(--border) calc(var(--score) * 3.6deg), var(--border) 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            width: 90px;
+            height: 90px;
+            background: var(--surface);
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            z-index: 1;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(30, 95, 158, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(30, 95, 158, 0.1);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .document-list {
+            margin-top: 1rem;
+        }
+
+        .document-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            margin-bottom: 0.5rem;
+        }
+
+        .document-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .document-icon {
+            font-size: 1.5rem;
+        }
+
+        .share-section {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .share-link {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin: 1rem 0;
+            word-break: break-all;
+            font-family: monospace;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--secondary));
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .user-info {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            🏠 RentPass
+        </div>
+        <div class="user-info">
+            <span id="userName">Loading...</span>
+            <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-card">
+            <h1>Welcome to Your Tenant Dashboard</h1>
+            <p>Complete your verification to get approved by landlords instantly</p>
+        </div>
+
+        <!-- Alert Section -->
+        <div id="alertContainer"></div>
+
+        <!-- Dashboard Grid -->
+        <div class="grid">
+            <!-- Verification Score Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Verification Score</h3>
+                    <span class="status-badge" id="profileStatus">Loading...</span>
+                </div>
+                
+                <div class="verification-score">
+                    <div class="score-circle" style="--score: 0" id="scoreCircle">
+                        <div class="score-value" id="scoreValue">0.0</div>
+                    </div>
+                    <p>Your verification score out of 10</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Upload Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Upload Documents</h3>
+                </div>
+                
+                <div class="upload-section">
+                    <div class="upload-area" onclick="document.getElementById('employmentFile').click()">
+                        <div class="document-icon">📄</div>
+                        <h4>Employment Letter</h4>
+                        <p>Upload your employment verification letter</p>
+                        <input type="file" id="employmentFile" class="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="uploadDocument('employment', this)">
+                    </div>
+                    
+                    <div class="upload-area" onclick="document.getElementById('bankFile').click()" style="margin-top: 1rem;">
+                        <div class="document-icon">🏦</div>
+                        <h4>Bank Statement</h4>
+                        <p>Upload your latest bank statement</p>
+                        <input type="file" id="bankFile" class="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="uploadDocument('bank_statement', this)">
+                    </div>
+                    
+                    <div class="upload-area" onclick="document.getElementById('idFile').click()" style="margin-top: 1rem;">
+                        <div class="document-icon">🆔</div>
+                        <h4>ID Document</h4>
+                        <p>Upload your Emirates ID or Passport</p>
+                        <input type="file" id="idFile" class="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="uploadDocument('id', this)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification Status Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Verification Status</h3>
+                </div>
+                
+                <div class="document-list" id="documentList">
+                    <div class="document-item">
+                        <div class="document-info">
+                            <div class="document-icon">📄</div>
+                            <div>
+                                <div>Employment Letter</div>
+                                <small class="text-light">Verifies your employment status</small>
+                            </div>
+                        </div>
+                        <span class="status-badge status-pending" id="employmentStatus">Pending</span>
+                    </div>
+                    
+                    <div class="document-item">
+                        <div class="document-info">
+                            <div class="document-icon">🏦</div>
+                            <div>
+                                <div>Bank Statement</div>
+                                <small class="text-light">Verifies your income</small>
+                            </div>
+                        </div>
+                        <span class="status-badge status-pending" id="bankStatus">Pending</span>
+                    </div>
+                    
+                    <div class="document-item">
+                        <div class="document-info">
+                            <div class="document-icon">🆔</div>
+                            <div>
+                                <div>ID Document</div>
+                                <small class="text-light">Verifies your identity</small>
+                            </div>
+                        </div>
+                        <span class="status-badge status-pending" id="idStatus">Pending</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Share Profile Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Share Your Profile</h3>
+                </div>
+                
+                <div class="share-section">
+                    <p>Share your verified profile with landlords</p>
+                    <div class="share-link" id="shareLink">Complete verification to generate share link</div>
+                    <button class="btn btn-primary" id="generateLinkBtn" onclick="generateShareLink()" disabled>
+                        Generate Share Link
+                    </button>
+                    <button class="btn btn-secondary" id="copyLinkBtn" onclick="copyShareLink()" style="display: none;">
+                        Copy Link
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = window.location.hostname === 'localhost' 
+            ? 'http://localhost:8000/api' 
+            : 'https://your-backend-url.com/api';
+
+        let currentShareLink = '';
+
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            const userType = localStorage.getItem('user_type');
+            
+            if (!token || userType !== 'tenant') {
+                window.location.href = 'index.html';
+                return false;
+            }
+            return true;
+        }
+
+        // Get auth headers
+        function getAuthHeaders() {
+            return {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        // Load tenant profile
+        async function loadProfile() {
+            try {
+                const response = await fetch(`${API_BASE}/tenants/profile`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.ok) {
+                    const profile = await response.json();
+                    document.getElementById('userName').textContent = profile.name;
+                    updateVerificationScore(profile.verification_score);
+                } else {
+                    throw new Error('Failed to load profile');
+                }
+            } catch (error) {
+                showAlert('Error loading profile: ' + error.message, 'error');
+            }
+        }
+
+        // Load verification status
+        async function loadVerificationStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/tenants/verification-status`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.ok) {
+                    const status = await response.json();
+                    updateVerificationStatus(status);
+                } else {
+                    throw new Error('Failed to load verification status');
+                }
+            } catch (error) {
+                showAlert('Error loading verification status: ' + error.message, 'error');
+            }
+        }
+
+        // Update verification score display
+        function updateVerificationScore(score) {
+            const scoreValue = document.getElementById('scoreValue');
+            const scoreCircle = document.getElementById('scoreCircle');
+            const progressFill = document.getElementById('progressFill');
+            const profileStatus = document.getElementById('profileStatus');
+
+            scoreValue.textContent = score.toFixed(1);
+            scoreCircle.style.setProperty('--score', score * 10);
+            progressFill.style.width = `${(score / 10) * 100}%`;
+
+            if (score >= 8) {
+                profileStatus.textContent = 'Excellent';
+                profileStatus.className = 'status-badge status-verified';
+            } else if (score >= 6) {
+                profileStatus.textContent = 'Good';
+                profileStatus.className = 'status-badge status-verified';
+            } else if (score > 0) {
+                profileStatus.textContent = 'In Progress';
+                profileStatus.className = 'status-badge status-pending';
+            } else {
+                profileStatus.textContent = 'Not Started';
+                profileStatus.className = 'status-badge status-pending';
+            }
+        }
+
+        // Update verification status
+        function updateVerificationStatus(status) {
+            // Update employment status
+            const employmentStatus = document.getElementById('employmentStatus');
+            if (status.employment_verified) {
+                employmentStatus.textContent = 'Verified';
+                employmentStatus.className = 'status-badge status-verified';
+            }
+
+            // Update bank status
+            const bankStatus = document.getElementById('bankStatus');
+            if (status.bank_verified) {
+                bankStatus.textContent = 'Verified';
+                bankStatus.className = 'status-badge status-verified';
+            }
+
+            // Update ID status
+            const idStatus = document.getElementById('idStatus');
+            if (status.id_verified) {
+                idStatus.textContent = 'Verified';
+                idStatus.className = 'status-badge status-verified';
+            }
+
+            // Enable share link if profile is complete
+            if (status.profile_complete) {
+                document.getElementById('generateLinkBtn').disabled = false;
+            }
+        }
+
+        // Upload document
+        async function uploadDocument(documentType, fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                showAlert(`Uploading ${documentType.replace('_', ' ')}...`, 'info');
+
+                const response = await fetch(`${API_BASE}/tenants/upload-document/${documentType}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showAlert(result.message, 'success');
+                    // Reload status
+                    await loadProfile();
+                    await loadVerificationStatus();
+                } else {
+                    throw new Error(result.detail || 'Upload failed');
+                }
+            } catch (error) {
+                showAlert('Upload error: ' + error.message, 'error');
+            }
+
+            // Clear file input
+            fileInput.value = '';
+        }
+
+        // Generate share link
+        async function generateShareLink() {
+            try {
+                const response = await fetch(`${API_BASE}/tenants/share-link`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    currentShareLink = result.share_link;
+                    document.getElementById('shareLink').textContent = currentShareLink;
+                    document.getElementById('copyLinkBtn').style.display = 'inline-flex';
+                    showAlert('Share link generated successfully!', 'success');
+                } else {
+                    throw new Error('Failed to generate share link');
+                }
+            } catch (error) {
+                showAlert('Error generating share link: ' + error.message, 'error');
+            }
+        }
+
+        // Copy share link
+        function copyShareLink() {
+            if (currentShareLink) {
+                navigator.clipboard.writeText(currentShareLink).then(() => {
+                    showAlert('Share link copied to clipboard!', 'success');
+                }).catch(() => {
+                    showAlert('Failed to copy link', 'error');
+                });
+            }
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            alertContainer.appendChild(alert);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user_type');
+            localStorage.removeItem('user_id');
+            window.location.href = 'index.html';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            if (checkAuth()) {
+                loadProfile();
+                loadVerificationStatus();
+                
+                // Refresh data every 30 seconds
+                setInterval(() => {
+                    loadProfile();
+                    loadVerificationStatus();
+                }, 30000);
+            }
+
+            // Add drag and drop functionality
+            document.querySelectorAll('.upload-area').forEach(area => {
+                area.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    area.classList.add('dragover');
+                });
+
+                area.addEventListener('dragleave', () => {
+                    area.classList.remove('dragover');
+                });
+
+                area.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    area.classList.remove('dragover');
+                    
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        const fileInput = area.querySelector('.file-input');
+                        fileInput.files = files;
+                        fileInput.dispatchEvent(new Event('change'));
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

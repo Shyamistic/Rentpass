@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - RentPass</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+    
+    <style>
+        :root {
+            --primary: #1e5f9e;
+            --primary-hover: #164a7a;
+            --secondary: #00d4aa;
+            --success: #27ae60;
+            --warning: #e67e22;
+            --danger: #e74c3c;
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --border: #e0e0e0;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            text-decoration: none;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: var(--border-radius);
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        .chart-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .activity-feed {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .activity-icon.verification {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+
+        .activity-icon.registration {
+            background: rgba(30, 95, 158, 0.1);
+            color: var(--primary);
+        }
+
+        .activity-icon.payment {
+            background: rgba(0, 212, 170, 0.1);
+            color: var(--secondary);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-desc {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .activity-time {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .nationality-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .nationality-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: var(--border-radius);
+        }
+
+        .nationality-bar {
+            width: 100px;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-left: 1rem;
+        }
+
+        .nationality-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .stat-card {
+                padding: 1.5rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+
+            .chart-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .nationality-chart {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            🏠 RentPass
+        </div>
+        <div class="nav-buttons">
+            <a href="index.html" class="btn btn-secondary">Back to Home</a>
+            <a href="landlord-search.html" class="btn btn-secondary">Landlord Search</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1>Real-Time Analytics Dashboard</h1>
+            <p>Live insights into RentPass platform performance and user activity</p>
+            <div class="live-indicator">
+                <div class="live-dot"></div>
+                Live Data
+            </div>
+        </div>
+
+        <!-- Main Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number" id="totalTenants">2,847</div>
+                <div class="stat-label">Verified Tenants</div>
+                <div class="stat-change positive" id="tenantsChange">+23 today</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number" id="totalVerifications">5,692</div>
+                <div class="stat-label">Verifications Completed</div>
+                <div class="stat-change positive" id="verificationsChange">+156 today</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-number" id="monthlyRevenue">AED 56,920</div>
+                <div class="stat-label">Revenue This Month</div>
+                <div class="stat-change positive" id="revenueChange">+15.3%</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-number" id="avgProcessingTime">1.2s</div>
+                <div class="stat-label">Avg Processing Time</div>
+                <div class="stat-change positive" id="processingChange">-0.3s</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-number" id="successRate">98.7%</div>
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-change positive" id="successChange">+0.2%</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-number" id="activeUsers">89</div>
+                <div class="stat-label">Active Users Now</div>
+                <div class="stat-change positive" id="activeChange">+12</div>
+            </div>
+        </div>
+
+        <!-- Nationality Distribution -->
+        <div class="chart-section">
+            <div class="chart-header">
+                <h3 class="chart-title">Tenant Nationality Distribution</h3>
+                <span class="live-indicator">
+                    <div class="live-dot"></div>
+                    Updated Live
+                </span>
+            </div>
+            
+            <div class="nationality-chart" id="nationalityChart">
+                <div class="nationality-item">
+                    <div>
+                        <div style="font-weight: 600;">🇦🇪 UAE</div>
+                        <div style="color: var(--text-light); font-size: 0.875rem;">1,247 tenants</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span style="font-weight: 600; margin-right: 1rem;">43.8%</span>
+                        <div class="nationality-bar">
+                            <div class="nationality-fill" style="width: 43.8%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nationality-item">
+                    <div>
+                        <div style="font-weight: 600;">🇮🇳 India</div>
+                        <div style="color: var(--text-light); font-size: 0.875rem;">568 tenants</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span style="font-weight: 600; margin-right: 1rem;">19.9%</span>
+                        <div class="nationality-bar">
+                            <div class="nationality-fill" style="width: 19.9%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nationality-item">
+                    <div>
+                        <div style="font-weight: 600;">🇵🇰 Pakistan</div>
+                        <div style="color: var(--text-light); font-size: 0.875rem;">342 tenants</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span style="font-weight: 600; margin-right: 1rem;">12.0%</span>
+                        <div class="nationality-bar">
+                            <div class="nationality-fill" style="width: 12.0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nationality-item">
+                    <div>
+                        <div style="font-weight: 600;">🇵🇭 Philippines</div>
+                        <div style="color: var(--text-light); font-size: 0.875rem;">289 tenants</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span style="font-weight: 600; margin-right: 1rem;">10.1%</span>
+                        <div class="nationality-bar">
+                            <div class="nationality-fill" style="width: 10.1%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nationality-item">
+                    <div>
+                        <div style="font-weight: 600;">🇪🇬 Egypt</div>
+                        <div style="color: var(--text-light); font-size: 0.875rem;">234 tenants</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span style="font-weight: 600; margin-right: 1rem;">8.2%</span>
+                        <div class="nationality-bar">
+                            <div class="nationality-fill" style="width: 8.2%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nationality-item">
+                    <div>
+                        <div style="font-weight: 600;">🌍 Others</div>
+                        <div style="color: var(--text-light); font-size: 0.875rem;">167 tenants</div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span style="font-weight: 600; margin-right: 1rem;">6.0%</span>
+                        <div class="nationality-bar">
+                            <div class="nationality-fill" style="width: 6.0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Activity Feed -->
+        <div class="activity-feed">
+            <div class="chart-header">
+                <h3 class="chart-title">Live Activity Feed</h3>
+                <span class="live-indicator">
+                    <div class="live-dot"></div>
+                    Real-time
+                </span>
+            </div>
+            
+            <div id="activityFeed">
+                <div class="activity-item">
+                    <div class="activity-icon verification">✅</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Tenant Verification Completed</div>
+                        <div class="activity-desc">Ahmed Al Mansouri completed profile verification (Score: 8.7/10)</div>
+                    </div>
+                    <div class="activity-time">2 min ago</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon payment">💰</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Payment Processed</div>
+                        <div class="activity-desc">Landlord verification payment: AED 10</div>
+                    </div>
+                    <div class="activity-time">5 min ago</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon registration">👤</div>
+                    <div class="activity-content">
+                        <div class="activity-title">New Tenant Registration</div>
+                        <div class="activity-desc">Sarah Johnson registered as new tenant</div>
+                    </div>
+                    <div class="activity-time">8 min ago</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon verification">✅</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Document Verification</div>
+                        <div class="activity-desc">Employment letter verified for Mohammad Ali</div>
+                    </div>
+                    <div class="activity-time">12 min ago</div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon payment">💰</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Subscription Renewal</div>
+                        <div class="activity-desc">Premium landlord subscription renewed</div>
+                    </div>
+                    <div class="activity-time">15 min ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🚀</div>
+                <div class="stat-number" id="apiRequests">1,247</div>
+                <div class="stat-label">API Requests/Min</div>
+                <div class="stat-change positive">+5.2%</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-number" id="uptime">99.97%</div>
+                <div class="stat-label">Platform Uptime</div>
+                <div class="stat-change positive">+0.01%</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🔒</div>
+                <div class="stat-number" id="securityScore">A+</div>
+                <div class="stat-label">Security Score</div>
+                <div class="stat-change positive">Excellent</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📱</div>
+                <div class="stat-number" id="mobileUsers">78%</div>
+                <div class="stat-label">Mobile Users</div>
+                <div class="stat-change positive">+3.1%</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = window.location.hostname === 'localhost' 
+            ? 'http://localhost:8000/api' 
+            : 'https://your-backend-url.com/api';
+
+        // Load analytics data
+        async function loadAnalytics() {
+            try {
+                const response = await fetch(`${API_BASE}/analytics`);
+                if (response.ok) {
+                    const data = await response.json();
+                    updateDashboard(data);
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        // Update dashboard with real data
+        function updateDashboard(data) {
+            if (data.overview) {
+                document.getElementById('totalTenants').textContent = data.overview.total_tenants.toLocaleString();
+                document.getElementById('totalVerifications').textContent = data.overview.total_verifications.toLocaleString();
+                document.getElementById('monthlyRevenue').textContent = `AED ${data.overview.revenue_this_month.toLocaleString()}`;
+                document.getElementById('avgProcessingTime').textContent = data.overview.avg_processing_time;
+                document.getElementById('successRate').textContent = `${data.overview.success_rate}%`;
+            }
+
+            if (data.real_time) {
+                document.getElementById('activeUsers').textContent = data.real_time.active_users_now;
+                document.getElementById('tenantsChange').textContent = `+${data.real_time.new_registrations_today} today`;
+                document.getElementById('verificationsChange').textContent = `+${data.real_time.verifications_today} today`;
+                document.getElementById('apiRequests').textContent = data.real_time.api_requests_per_minute.toLocaleString();
+            }
+        }
+
+        // Simulate live activity updates
+        function updateLiveActivity() {
+            const activities = [
+                {
+                    type: 'verification',
+                    title: 'Tenant Verification Completed',
+                    desc: 'New tenant completed profile verification',
+                    icon: '✅'
+                },
+                {
+                    type: 'payment',
+                    title: 'Payment Processed',
+                    desc: 'Landlord verification payment processed',
+                    icon: '💰'
+                },
+                {
+                    type: 'registration',
+                    title: 'New User Registration',
+                    desc: 'New tenant registered on platform',
+                    icon: '👤'
+                }
+            ];
+
+            const randomActivity = activities[Math.floor(Math.random() * activities.length)];
+            const activityFeed = document.getElementById('activityFeed');
+            
+            // Create new activity item
+            const newActivity = document.createElement('div');
+            newActivity.className = 'activity-item';
+            newActivity.innerHTML = `
+                <div class="activity-icon ${randomActivity.type}">${randomActivity.icon}</div>
+                <div class="activity-content">
+                    <div class="activity-title">${randomActivity.title}</div>
+                    <div class="activity-desc">${randomActivity.desc}</div>
+                </div>
+                <div class="activity-time">Just now</div>
+            `;
+            
+            // Add to top of feed
+            activityFeed.insertBefore(newActivity, activityFeed.firstChild);
+            
+            // Remove last item if more than 5
+            if (activityFeed.children.length > 5) {
+                activityFeed.removeChild(activityFeed.lastChild);
+            }
+        }
+
+        // Animate counters
+        function animateCounter(elementId, targetValue, suffix = '') {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            const currentValue = parseInt(element.textContent.replace(/[^\d]/g, '')) || 0;
+            const increment = Math.ceil((targetValue - currentValue) / 20);
+            let current = currentValue;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= targetValue) {
+                    current = targetValue;
+                    clearInterval(timer);
+                }
+                element.textContent = current.toLocaleString() + suffix;
+            }, 50);
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAnalytics();
+            
+            // Update analytics every 30 seconds
+            setInterval(loadAnalytics, 30000);
+            
+            // Update live activity every 10 seconds
+            setInterval(updateLiveActivity, 10000);
+            
+            // Animate some counters on load
+            setTimeout(() => {
+                animateCounter('totalTenants', Math.floor(Math.random() * 100) + 2800);
+                animateCounter('totalVerifications', Math.floor(Math.random() * 200) + 5600);
+                animateCounter('activeUsers', Math.floor(Math.random() * 30) + 70);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

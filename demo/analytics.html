@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - RentPass</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            color: #2c3e50;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .demo-banner {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e5f9e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e5f9e, #00d4aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #1e5f9e, #00d4aa);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #1e5f9e;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .stat-growth {
+            font-size: 0.875rem;
+            color: #00b894;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .chart-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #1e5f9e, #00d4aa);
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(135deg, #e8f2ff, #f8f9fa);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 1.125rem;
+            border: 2px dashed #e0e0e0;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1e5f9e;
+            border: 2px solid #1e5f9e;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .page-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-banner">
+        🏆 CHAMPIONSHIP DEMO - Real-time analytics dashboard
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">🏠 RentPass</div>
+        <div>
+            <button class="btn btn-secondary" onclick="window.location.href='index.html'">
+                🏠 Back to Home
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">Analytics Dashboard</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number" id="totalTenants">2,847</div>
+                <div class="stat-label">Verified Tenants</div>
+                <div class="stat-growth">+15.3% this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number" id="totalVerifications">5,692</div>
+                <div class="stat-label">Verifications Completed</div>
+                <div class="stat-growth">+23.7% this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-number" id="successRate">98.7%</div>
+                <div class="stat-label">Success Rate</div>
+                <div class="stat-growth">+0.3% this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-number" id="avgTime">1.2s</div>
+                <div class="stat-label">Avg Processing Time</div>
+                <div class="stat-growth">-0.2s this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-number" id="revenue">AED 56,920</div>
+                <div class="stat-label">Revenue This Month</div>
+                <div class="stat-growth">+18.9% this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🏢</div>
+                <div class="stat-number" id="activeLandlords">234</div>
+                <div class="stat-label">Active Landlords</div>
+                <div class="stat-growth">+12.1% this month</div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-title">📈 Verification Trends</div>
+            <div class="chart-placeholder">
+                📊 Interactive charts would be displayed here in production
+                <br>
+                Showing monthly verification trends, user growth, and revenue analytics
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-title">🌍 User Demographics</div>
+            <div class="chart-placeholder">
+                🗺️ Geographic distribution and nationality breakdown
+                <br>
+                Real-time user activity and engagement metrics
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulate live data updates
+        function updateStats() {
+            const stats = [
+                { id: 'totalTenants', base: 2847, variance: 10 },
+                { id: 'totalVerifications', base: 5692, variance: 25 },
+                { id: 'activeLandlords', base: 234, variance: 5 }
+            ];
+
+            stats.forEach(stat => {
+                const element = document.getElementById(stat.id);
+                const newValue = stat.base + Math.floor(Math.random() * stat.variance);
+                element.textContent = newValue.toLocaleString();
+            });
+
+            // Update revenue
+            const revenueElement = document.getElementById('revenue');
+            const newRevenue = 56920 + Math.floor(Math.random() * 1000);
+            revenueElement.textContent = `AED ${newRevenue.toLocaleString()}`;
+
+            // Update processing time
+            const timeElement = document.getElementById('avgTime');
+            const newTime = (1.0 + Math.random() * 0.5).toFixed(1);
+            timeElement.textContent = `${newTime}s`;
+        }
+
+        // Update stats every 5 seconds for demo
+        setInterval(updateStats, 5000);
+
+        // Initial update
+        updateStats();
+    </script>
+</body>
+</html>

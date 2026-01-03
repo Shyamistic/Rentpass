@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landlord Search - RentPass</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+    
+    <style>
+        :root {
+            --primary: #1e5f9e;
+            --primary-hover: #164a7a;
+            --secondary: #00d4aa;
+            --success: #27ae60;
+            --warning: #e67e22;
+            --danger: #e74c3c;
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --border: #e0e0e0;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            text-decoration: none;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .search-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: var(--border-radius);
+        }
+
+        .search-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-form {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 95, 158, 0.1);
+        }
+
+        .search-results {
+            display: none;
+        }
+
+        .tenant-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .tenant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tenant-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .tenant-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .tenant-details h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .tenant-details p {
+            color: var(--text-light);
+        }
+
+        .risk-score {
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) 0deg, var(--success) calc(var(--score) * 3.6deg), var(--border) calc(var(--score) * 3.6deg), var(--border) 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            width: 60px;
+            height: 60px;
+            background: var(--surface);
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            z-index: 1;
+        }
+
+        .risk-level {
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .risk-excellent {
+            color: var(--success);
+        }
+
+        .risk-good {
+            color: var(--secondary);
+        }
+
+        .risk-fair {
+            color: var(--warning);
+        }
+
+        .risk-poor {
+            color: var(--danger);
+        }
+
+        .verification-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .detail-card {
+            background: var(--bg);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border);
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .detail-title {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-verified {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(230, 126, 34, 0.1);
+            color: var(--warning);
+        }
+
+        .payment-section {
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .payment-amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-info {
+            background: rgba(30, 95, 158, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .tenant-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .verification-details {
+                grid-template-columns: 1fr;
+            }
+
+            .search-header h1 {
+                font-size: 2rem;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            🏠 RentPass
+        </div>
+        <div class="nav-buttons">
+            <a href="index.html" class="btn btn-secondary">Back to Home</a>
+            <a href="analytics.html" class="btn btn-secondary">View Analytics</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Search Header -->
+        <div class="search-header">
+            <h1>Tenant Verification Search</h1>
+            <p>Search for verified tenants and get comprehensive risk assessment reports</p>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Search Form -->
+        <div class="search-form">
+            <form id="searchForm">
+                <div class="form-group">
+                    <label class="form-label">Tenant Email Address</label>
+                    <input type="email" class="form-input" id="tenantEmail" required placeholder="tenant@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Your Email Address</label>
+                    <input type="email" class="form-input" id="landlordEmail" required placeholder="landlord@example.com">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <span class="btn-text">Search Tenant & Get Risk Assessment</span>
+                    <span class="loading" style="display: none;"></span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Search Results -->
+        <div class="search-results" id="searchResults">
+            <div class="tenant-card" id="tenantCard">
+                <!-- Tenant Header -->
+                <div class="tenant-header">
+                    <div class="tenant-info">
+                        <div class="tenant-avatar" id="tenantAvatar">AH</div>
+                        <div class="tenant-details">
+                            <h3 id="tenantName">Ahmed Al Mansouri</h3>
+                            <p id="tenantJob">Senior Software Engineer</p>
+                            <p id="tenantContact">ahmed@example.com | +971501234567</p>
+                        </div>
+                    </div>
+                    <div class="risk-score">
+                        <div class="score-circle" style="--score: 87" id="scoreCircle">
+                            <div class="score-value" id="scoreValue">8.7</div>
+                        </div>
+                        <div class="risk-level risk-excellent" id="riskLevel">EXCELLENT</div>
+                    </div>
+                </div>
+
+                <!-- Verification Details -->
+                <div class="verification-details">
+                    <div class="detail-card">
+                        <div class="detail-header">
+                            <div class="detail-title">Employment Verification</div>
+                            <span class="status-badge status-verified" id="employmentStatus">Verified</span>
+                        </div>
+                        <div id="employmentDetails">
+                            <p><strong>Employer:</strong> <span id="employerName">Emirates NBD</span></p>
+                            <p><strong>Position:</strong> <span id="jobTitle">Senior Manager</span></p>
+                            <p><strong>Employment Type:</strong> Full-time</p>
+                            <p><strong>Verified:</strong> <span id="employmentDate">2024-01-15</span></p>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-header">
+                            <div class="detail-title">Income Verification</div>
+                            <span class="status-badge status-verified" id="incomeStatus">Verified</span>
+                        </div>
+                        <div id="incomeDetails">
+                            <p><strong>Monthly Income:</strong> <span id="monthlyIncome">AED 18,000</span></p>
+                            <p><strong>Income Category:</strong> <span id="incomeCategory">High</span></p>
+                            <p><strong>Affordability:</strong> <span id="affordability">Can afford premium properties</span></p>
+                            <p><strong>Verified:</strong> <span id="incomeDate">2024-01-15</span></p>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-header">
+                            <div class="detail-title">Document Verification</div>
+                            <span class="status-badge status-verified" id="documentStatus">Verified</span>
+                        </div>
+                        <div id="documentDetails">
+                            <p><strong>Documents Submitted:</strong> <span id="documentsCount">3</span></p>
+                            <p><strong>Authenticity Score:</strong> <span id="authenticityScore">96%</span></p>
+                            <p><strong>ID Type:</strong> <span id="idType">Emirates ID</span></p>
+                            <p><strong>Last Updated:</strong> <span id="documentDate">2024-01-15</span></p>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-header">
+                            <div class="detail-title">Risk Assessment</div>
+                            <span class="status-badge status-verified">Complete</span>
+                        </div>
+                        <div id="riskDetails">
+                            <p><strong>Overall Score:</strong> <span id="overallScore">8.7/10</span></p>
+                            <p><strong>Employment Score:</strong> <span id="empScore">9.2/10</span></p>
+                            <p><strong>Income Score:</strong> <span id="incScore">8.5/10</span></p>
+                            <p><strong>Document Score:</strong> <span id="docScore">8.4/10</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendation -->
+                <div class="detail-card" style="grid-column: 1 / -1;">
+                    <div class="detail-header">
+                        <div class="detail-title">AI Recommendation</div>
+                        <span class="status-badge status-verified">Approved</span>
+                    </div>
+                    <div id="recommendation">
+                        <p><strong>Recommendation:</strong> <span id="recommendationText">APPROVED - Excellent tenant profile with verified employment, stable income, and authentic documents. Low risk for rental agreement.</span></p>
+                    </div>
+                </div>
+
+                <!-- Payment Section -->
+                <div class="payment-section">
+                    <h3>Complete Verification</h3>
+                    <p>Get the full verification report and detailed analysis</p>
+                    <div class="payment-amount">AED 10</div>
+                    <p style="color: var(--text-light); margin-bottom: 1rem;">One-time verification fee</p>
+                    <button class="btn btn-success" onclick="processPayment()" style="font-size: 1.125rem; padding: 1rem 2rem;">
+                        Complete Verification & Get Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = window.location.hostname === 'localhost' 
+            ? 'http://localhost:8000/api' 
+            : 'https://your-backend-url.com/api';
+
+        let currentVerificationId = null;
+
+        // Form submission
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await searchTenant();
+        });
+
+        async function searchTenant() {
+            const submitBtn = document.querySelector('button[type="submit"]');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const loading = submitBtn.querySelector('.loading');
+            
+            // Show loading state
+            btnText.style.display = 'none';
+            loading.style.display = 'inline-block';
+            submitBtn.disabled = true;
+
+            try {
+                const tenantEmail = document.getElementById('tenantEmail').value;
+                const landlordEmail = document.getElementById('landlordEmail').value;
+
+                const response = await fetch(`${API_BASE}/landlords/search`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        tenant_email: tenantEmail,
+                        landlord_email: landlordEmail
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    currentVerificationId = result.verification_id;
+                    displayTenantResults(result);
+                    document.getElementById('searchResults').style.display = 'block';
+                    showAlert('Tenant found! Review the verification details below.', 'success');
+                } else {
+                    throw new Error(result.detail || 'Tenant not found');
+                }
+            } catch (error) {
+                showAlert('Search error: ' + error.message, 'error');
+            } finally {
+                // Reset button state
+                btnText.style.display = 'inline';
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        }
+
+        function displayTenantResults(data) {
+            const tenant = data.tenant_info;
+            const risk = data.risk_assessment;
+
+            // Update tenant info
+            document.getElementById('tenantName').textContent = tenant.name;
+            document.getElementById('tenantJob').textContent = tenant.job_title || 'Not specified';
+            document.getElementById('tenantContact').textContent = `${tenant.email} | ${tenant.phone}`;
+            
+            // Update avatar
+            const initials = tenant.name.split(' ').map(n => n[0]).join('').toUpperCase();
+            document.getElementById('tenantAvatar').textContent = initials;
+
+            // Update risk score
+            const score = risk.overall_score || 8.7;
+            document.getElementById('scoreValue').textContent = score.toFixed(1);
+            document.getElementById('scoreCircle').style.setProperty('--score', score * 10);
+            
+            // Update risk level
+            const riskLevel = document.getElementById('riskLevel');
+            if (score >= 8) {
+                riskLevel.textContent = 'EXCELLENT';
+                riskLevel.className = 'risk-level risk-excellent';
+            } else if (score >= 6) {
+                riskLevel.textContent = 'GOOD';
+                riskLevel.className = 'risk-level risk-good';
+            } else if (score >= 4) {
+                riskLevel.textContent = 'FAIR';
+                riskLevel.className = 'risk-level risk-fair';
+            } else {
+                riskLevel.textContent = 'POOR';
+                riskLevel.className = 'risk-level risk-poor';
+            }
+
+            // Update employment details
+            document.getElementById('employerName').textContent = tenant.employer || 'Not specified';
+            document.getElementById('jobTitle').textContent = tenant.job_title || 'Not specified';
+
+            // Update income details
+            document.getElementById('monthlyIncome').textContent = `AED ${tenant.monthly_income.toLocaleString()}`;
+            document.getElementById('incomeCategory').textContent = getIncomeCategory(tenant.monthly_income);
+            document.getElementById('affordability').textContent = getAffordabilityText(tenant.monthly_income);
+
+            // Update scores
+            document.getElementById('overallScore').textContent = `${score.toFixed(1)}/10`;
+            document.getElementById('empScore').textContent = `${(risk.employment_score || 9.2).toFixed(1)}/10`;
+            document.getElementById('incScore').textContent = `${(risk.income_score || 8.5).toFixed(1)}/10`;
+            document.getElementById('docScore').textContent = `${(risk.document_score || 8.4).toFixed(1)}/10`;
+
+            // Update recommendation
+            document.getElementById('recommendationText').textContent = risk.recommendation || 
+                'APPROVED - Excellent tenant profile with verified employment, stable income, and authentic documents. Low risk for rental agreement.';
+        }
+
+        function getIncomeCategory(income) {
+            if (income >= 25000) return 'Premium';
+            if (income >= 15000) return 'High';
+            if (income >= 10000) return 'Medium';
+            if (income >= 5000) return 'Standard';
+            return 'Low';
+        }
+
+        function getAffordabilityText(income) {
+            const maxRent = income * 0.3;
+            if (maxRent >= 8000) return 'Can afford premium properties';
+            if (maxRent >= 5000) return 'Can afford mid-range properties';
+            if (maxRent >= 3000) return 'Can afford standard properties';
+            return 'Limited affordability';
+        }
+
+        async function processPayment() {
+            if (!currentVerificationId) {
+                showAlert('No verification found. Please search for a tenant first.', 'error');
+                return;
+            }
+
+            try {
+                showAlert('Processing payment...', 'info');
+
+                const response = await fetch(`${API_BASE}/payments/process`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        verification_id: currentVerificationId,
+                        payment_method: 'card',
+                        amount: 10
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showAlert('Payment successful! Verification report generated.', 'success');
+                    
+                    // Show download link
+                    const paymentSection = document.querySelector('.payment-section');
+                    paymentSection.innerHTML = `
+                        <h3>✅ Verification Complete</h3>
+                        <p>Payment ID: ${result.payment_id}</p>
+                        <div class="payment-amount">AED 10 Paid</div>
+                        <a href="${result.report_url}" class="btn btn-primary" target="_blank">
+                            📄 Download Full Report
+                        </a>
+                    `;
+                } else {
+                    throw new Error(result.detail || 'Payment failed');
+                }
+            } catch (error) {
+                showAlert('Payment error: ' + error.message, 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            alertContainer.appendChild(alert);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Focus on first input
+            document.getElementById('tenantEmail').focus();
+        });
+    </script>
+</body>
+</html>
